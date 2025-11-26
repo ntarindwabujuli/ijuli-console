@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Web Terminal - Academic Project</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+      transition: background 0.3s ease;
+    }
+
+    body.light-mode {
+      background: #f5f5f5;
+    }
+
+    body.dark-mode {
+      background: #0d1117;
+    }
+
+    .container {
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      max-width: 900px;
+      width: 100%;
+      transition: all 0.3s ease;
+    }
+
+    .light-mode .container {
+      background: #ffffff;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+    }
+
+    .dark-mode .container {
+      background: #161b22;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    .header {
+      padding: 15px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid;
+      transition: all 0.3s ease;
+    }
+
+    .light-mode .header {
+      background: #ffffff;
+      border-bottom-color: #e1e4e8;
+    }
+
+    .dark-mode .header {
+      background: #161b22;
+      border-bottom-color: #30363d;
+    }
+
+    .header h1 {
+      font-size: 16px;
+      font-weight: 600;
+      transition: color 0.3s ease;
+    }
+
+    .light-mode .header h1 {
+      color: #24292f;
+    }
+
+    .dark-mode .header h1 {
+      color: #c9d1d9;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ff5f56;
+      animation: pulse 2s infinite;
+    }
+
+    .status-dot.connected {
+      background: #27c93f;
+    }
+
+    .status-text {
+      font-size: 12px;
+      transition: color 0.3s ease;
+    }
+
+    .light-mode .status-text {
+      color: #57606a;
+    }
+
+    .dark-mode .status-text {
+      color: #8b949e;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .theme-toggle {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .light-mode .theme-toggle {
+      color: #24292f;
+    }
+
+    .dark-mode .theme-toggle {
+      color: #c9d1d9;
+    }
+
+    .theme-toggle:hover {
+      transform: scale(1.05);
+    }
+
+    .light-mode .theme-toggle:hover {
+      background: #f6f8fa;
+    }
+
+    .dark-mode .theme-toggle:hover {
+      background: #21262d;
+    }
+
+    .header-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-title i {
+      font-size: 18px;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .action-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .light-mode .action-btn {
+      color: #24292f;
+    }
+
+    .dark-mode .action-btn {
+      color: #c9d1d9;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .light-mode .action-btn:hover {
+      background: #f6f8fa;
+    }
+
+    .dark-mode .action-btn:hover {
+      background: #21262d;
+    }
+
+    .action-btn:active {
+      transform: translateY(0);
+    }
+
+    .divider {
+      width: 1px;
+      height: 20px;
+      transition: background 0.3s ease;
+    }
+
+    .light-mode .divider {
+      background: #d0d7de;
+    }
+
+    .dark-mode .divider {
+      background: #30363d;
+    }
+
+    .tooltip {
+      position: relative;
+    }
+
+    .tooltip::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      bottom: -30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #24292f;
+      color: #fff;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+
+    .tooltip:hover::after {
+      opacity: 1;
+    }
+
+    #terminal {
+      padding: 15px;
+      height: 450px;
+    }
+
+    .footer {
+      padding: 10px 20px;
+      border-top: 1px solid;
+      font-size: 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.3s ease;
+    }
+
+    .light-mode .footer {
+      background: #f6f8fa;
+      border-top-color: #e1e4e8;
+      color: #57606a;
+    }
+
+    .dark-mode .footer {
+      background: #0d1117;
+      border-top-color: #30363d;
+      color: #8b949e;
+    }
+  </style>
+</head>
+<body class="dark-mode">
+  <div class="container">
+    <div class="header">
+      <div class="header-title">
+        <i class="fa-solid fa-terminal"></i>
+        <h1>Linux Terminal</h1>
+      </div>
+      <div class="header-controls">
+        <div class="status">
+          <div class="status-dot" id="statusDot"></div>
+          <span class="status-text" id="statusText">Connecting...</span>
+        </div>
+        <div class="divider"></div>
+        <div class="action-buttons">
+          <button class="action-btn tooltip" id="exportBtn" data-tooltip="Export History">
+            <i class="fa-solid fa-download"></i>
+          </button>
+          <button class="action-btn tooltip" id="clearBtn" data-tooltip="Clear Terminal">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+          <button class="action-btn tooltip" id="copyBtn" data-tooltip="Copy Output">
+            <i class="fa-solid fa-copy"></i>
+          </button>
+          <div class="divider"></div>
+          <button class="theme-toggle tooltip" id="themeToggle" data-tooltip="Toggle Theme">
+            <i class="fa-solid fa-moon" id="themeIcon"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div id="terminal"></div>
+    <div class="footer">
+      <span>Academic Project | Real Linux Shell</span>
+      <span id="commandCount">Commands: 0</span>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.8.0/lib/xterm-addon-fit.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
